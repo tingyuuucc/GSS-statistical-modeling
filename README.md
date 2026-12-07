@@ -1,9 +1,3 @@
-# STATS 506 (Fall 2026)
-
-This repository contains my coursework for STATS 506. The final project is in
-the [`final_project/`](final_project/) folder, described below; the remaining
-files (`HW1`–`HW6` and their data) belong to earlier homework assignments.
-
 ## Final project: Did the partisan happiness gap change around the COVID-19 pandemic?
 
 Using the General Social Survey (GSS) cumulative file, this project estimates
