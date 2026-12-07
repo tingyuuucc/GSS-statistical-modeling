@@ -1,65 +1,74 @@
-## Final project: Did the partisan happiness gap change around the COVID-19 pandemic?
+# Did the Partisan Happiness Gap Change Around the COVID-19 Pandemic?
 
-Using the General Social Survey (GSS) cumulative file, this project estimates
-the covariate-adjusted Republican − Democrat gap in the probability of reporting
-being "very happy" for 2010–2024, and compares the pre-pandemic (2010–2018),
-pandemic-era (2021–2022), and later (2024) periods. The analysis uses
-survey-weighted logistic regression (`survey`) and average marginal effects
-(`marginaleffects`).
+**Survey-weighted analysis of the General Social Survey (GSS), 2010–2024**
+Ting-Yu Chang · Department of Statistics, University of Michigan
 
-### Files (all in `final_project/`)
+📄 **Report:** [`Final_Project.pdf`](Final_Project.pdf) (3-page report + appendix)
+
+## Question
+
+Republicans have historically reported higher happiness than Democrats in the
+GSS. Did that gap widen or narrow during and after the COVID-19 pandemic?
+
+## Approach
+
+- **Data:** GSS cumulative cross-sectional file, eight survey years
+  (2010–2018, 2021, 2022, 2024); 20,889 respondents after cleaning.
+  The 2020 panel was excluded because it is not a cross-section.
+- **Design:** accounted for the GSS complex survey design (strata, clusters,
+  post-stratification weights) with the R `survey` package.
+- **Model:** survey-weighted logistic regression of "very happy" on party ×
+  year, adjusting for age, sex, race, education, marital status, region, and
+  within-year income quartiles.
+- **Inference:** adjusted Republican − Democrat gaps via average marginal
+  effects (`marginaleffects`), joint Wald tests of party × year, and
+  pre-pandemic / pandemic-era / later period comparisons.
+- **Robustness:** alternative weight, income complete cases, a stricter party
+  definition, missing-value categories for age and race, and an ordinal logit.
+
+## Main findings
+
+- The adjusted gap was about **5 percentage points before the pandemic**,
+  **7 points in 2021–2022**, and **4.5 points in 2024**.
+- The pandemic-era increase was **not statistically significant** in the
+  primary comparison under any specification (p ≥ 0.27); it became significant
+  only in a post hoc check that excludes 2012, an unusually large pre-pandemic
+  outlier (16.6 points). The evidence for a pandemic-era widening is
+  suggestive, not conclusive.
+- The analysis cannot identify causal effects: the GSS interviews different
+  people each year, and the pandemic overlaps with presidential transitions
+  and a shift to web-based data collection.
+
+## Skills demonstrated
+
+R (`survey`, `marginaleffects`, `dplyr`, `ggplot2`) · complex survey design and
+weighting · logistic and ordinal regression · marginal effects · hypothesis
+testing and multiple-comparison awareness · Quarto · LaTeX · reproducible
+workflow with Git
+
+## Files
 
 | File | Description |
 |---|---|
-| `DATASCI_506_Final_Project.pdf` | Final report (PDF) |
-| `report_final.tex` | LaTeX source of the final report (compile with pdflatex; the four `fig*.pdf` files must be in the same folder) |
-| `analysis.qmd` | Full analysis: data cleaning, survey design, main model, marginal effects, period comparisons, and robustness checks. Saves `data/gss_clean.rds` (not tracked in this repository) and `results.rds`. |
-| `analysis.pdf` | Rendered output of `analysis.qmd` |
-| `results.rds` | Model results used to make the report figures (created by `analysis.qmd`) |
-| `make_figures.R` | Creates the four report figures (`fig1_gap.pdf`, `figA1_unadjusted.pdf`, `figA2_predicted.pdf`, `figA3_robustness.pdf`) from `results.rds` |
-| `proposal/` | Project proposal (`.qmd` and PDF) |
-| `data/` | Local data folder (not tracked; see below) |
+| `Final_Project.pdf` | Final report |
+| `report_final.tex` | LaTeX source of the report |
+| `analysis.qmd` / `analysis.pdf` | Full analysis (cleaning, design, models, robustness) and its rendered output |
+| `make_figures.R` | Creates the report figures from `results.rds` |
+| `results.rds` | Saved model results |
+| `fig1_gap.pdf`, `figA1_unadjusted.pdf`, `figA2_predicted.pdf`, `figA3_robustness.pdf` | Report figures |
 
-### Data
+## Reproduce
 
-The GSS data file is not included in this repository because of its size.
+1. Download the **GSS 1972–2024 Cross-Sectional Cumulative Data (Release 3a)**,
+   Stata format, from <https://gss.norc.org>, and place `gss7224_r3a.dta` in
+   `data/` (not included because of its size).
+2. Install the packages: `haven`, `dplyr`, `tidyr`, `ggplot2`, `survey`,
+   `marginaleffects`, `knitr`, `forcats`, `scales`.
+3. Render `analysis.qmd`, then run `source("make_figures.R")`.
+4. Compile `report_final.tex` with pdflatex (the four figure PDFs must be in the
+   same folder).
 
-1. Download the **GSS 1972–2024 Cross-Sectional Cumulative Data (Release 3a)** in Stata format from the "Get the Data" section of
-   <https://gss.norc.org>.
-2. Unzip it and place `gss7224_r3a.dta` in `final_project/data/`
-   (create the `data/` folder if it does not exist).
+## Notes
 
-### How to reproduce
-
-1. Install the R packages:
-   ```r
-   install.packages(c("haven", "dplyr", "tidyr", "ggplot2", "survey",
-                      "marginaleffects", "knitr", "forcats", "scales"))
-   ```
-2. Render `final_project/analysis.qmd` (e.g., the **Render** button in
-   RStudio). This runs all models and writes `data/gss_clean.rds` (not tracked
-   in this repository) and `results.rds`. Fitting all models takes a few minutes.
-3. From the `final_project/` folder, run `source("make_figures.R")` in R (or
-   `Rscript make_figures.R` in a terminal) to create the report figures.
-4. Compile `report_final.tex` with pdflatex (the figures from step 3 must be in the same folder) to produce the report PDF.
-
-### Reproducibility verification
-
-The analysis and report-generation workflow was verified on December 7, 2026, using a fresh clone of this repository.
-
-- Successfully loaded the original GSS data and rendered `analysis.qmd`.
-- Regenerated all statistical models, robustness checks, and `results.rds`.
-- Regenerated all four figures using `make_figures.R`.
-- Successfully compiled the final LaTeX report.
-- Compared the regenerated results with the committed version using R's `all.equal()`.
-
-The comparison returned `TRUE`, confirming that the saved statistical results were reproduced within numerical tolerance.
-
-### Notes
-
-- Survey weight: `wtssps` (main analysis); `wtssnrps` is used as a robustness
-  check. Design variables: `vstrat` (strata) and `vpsu` (PSUs).
-- The 2016–2020 panel is not in the cumulative cross-sectional file, so no
-  panel respondents are included.
-- Use of AI tools is described at the end of the report.
-
+Claude (Anthropic) assisted with coding, debugging, and drafting; all code,
+output, and reported numbers were reviewed and verified by the author.
